@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>LowPolyFPS</title>
+</head>
+
+<body>
+    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+    <script>
+        // scene setup
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 50);
+        const renderer = new THREE.WebGLRenderer();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        const ambientLight = new THREE.AmbientLight(0xffffff, 2);
+        scene.add(ambientLight);
+        const sunLight = new THREE.DirectionalLight(0xffffff, 1.5);
+        sunLight.position.set(100, 100, 100);
+        scene.add(sunLight);
+
+        // variables
+        const player = new THREE.Group();
+        scene.add(player);
+        const head = new THREE.Group();
+        player.add(head);
+        head.position.y = 1;
+        head.add(camera);
+        const sensitivity = 0.002;
+        let pitch = 0;
+        let yaw = 0;
+        let moveSpeed = .1;
+        let rotateSpeed = .01;
+
+        // function definitions
+
+        function loadTexture(source) {
+            const loader = new THREE.TextureLoader();
+            const texture = loader.load(source);
+            texture.colorSpace = THREE.SRGBColorSpace;
+            return texture;
+        }
+
+        // event listeners
+
+        const keys = {};
+
+        window.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+            delete keys[e.code];
+        });
+
+        window.addEventListener('click', () => {
+            renderer.domElement.requestPointerLock();
+        });
+
+        window.addEventListener('mousemove', (event) => {
+
+            yaw -= event.movementX * sensitivity;
+            pitch -= event.movementY * sensitivity;
+
+            pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitch));
+
+            head.rotation.x = pitch;
+            player.rotation.y = yaw;
+            
+        });
+
+        window.addEventListener('mousedown', (event) => {
+            if (document.pointerLockElement === renderer.domElement && event.button === 0) {
+                // fire
+            }
+        });
+
+        window.addEventListener('mousedown', (event) => {
+            if (document.pointerLockElement === renderer.domElement && event.button === 2) {
+                // aim mode
+            }
+        });
+
+        window.addEventListener('resize', function () {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // textures
+
+        const mapTexture = loadTexture("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAAXNSR0IArs4c6QAAAJBJREFUKFNjDA/0+s/AwMDw5vljBhFJWRCT4ciJsww2FsZgsccv3zEYGugzMDpb6P6HcUCKzl+4CJZAZzNKS4r/B+lGVoBsOozNCLIapghmJTaTwQrB9kABssnIGsEKYcbDaJhiGA0Sx+pGbKGA1eqvP/6AgwfZZHDwgMIP2W3I7oVpQjEROaBvPHwFD3SQQQA3aXpkQ6plIgAAAABJRU5ErkJggg==");
+        const forestCamo = loadTexture("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAAXNSR0IArs4c6QAAAHpJREFUKFNjVHHT/P//0S8GGBDh/MPwVpSLAVkMJMeIrhAkCFL85jsLWC+MzaisofwfZhqjHBumSXJsYGmwQrguNIXIGuEKYaaCrMRqMrLVMDeBaJgGEBvkMbCJMBOwmQR3PzbPgDTAACyYUHyNHjTIYQsOR3Td2EIBAMsfUItB0qRJAAAAAElFTkSuQmCC")
+
+        // materials
+
+        const groundMaterial = new THREE.MeshStandardMaterial({ map: mapTexture });
+
+        // geometries
+        const groundGeometry = new THREE.PlaneGeometry(100, 100);
+
+        // meshes
+
+        const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+        ground.rotation.x = -Math.PI / 2;
+        scene.add(ground);
+        
+
+        // animate
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (keys["KeyW"]) {
+                player.translateZ(-moveSpeed);
+            }
+
+            if (keys["KeyS"]) {
+                player.translateZ(moveSpeed);
+            }
+
+            if (keys["KeyA"]) {
+                player.translateX(-moveSpeed)
+            }
+
+            if (keys["KeyD"]) {
+                player.translateX(moveSpeed);
+            }
+
+            renderer.render(scene, camera);
+
+        }
+
+        animate();
+
+    </script>
+</body>
+
+</html>
